@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Calc</title>
+    <style>
+        :root {
+            --bg: #f5f5f7;
+            --card: #ffffff;
+            --accent: #0071e3;
+            --text: #1d1d1f;
+            --secondary: #86868b;
+            --border: #d2d2d7;
+        }
+
+        body {
+            font-family: -apple-system, system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px;
+        }
+
+        .container {
+            background: var(--card);
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 380px;
+        }
+
+        h2 { font-size: 18px; text-align: center; margin: 0 0 15px; }
+
+        .instruction {
+            font-size: 12px; color: var(--secondary);
+            background: #f9f9fb; padding: 12px;
+            border-radius: 12px; margin-bottom: 20px; line-height: 1.4;
+        }
+
+        .field-group { margin-bottom: 14px; position: relative; }
+
+        label {
+            display: block; font-size: 11px; font-weight: 600;
+            margin-bottom: 5px; color: var(--secondary);
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+
+        input {
+            width: 100%; padding: 10px 40px 10px 12px;
+            border: 1px solid var(--border); border-radius: 10px;
+            font-size: 16px; outline: none; transition: 0.2s;
+        }
+
+        input:focus { border-color: var(--accent); }
+        input.readonly { background: #f5f5f7; color: var(--accent); cursor: default; }
+
+        .copy-btn {
+            position: absolute; right: 8px; cursor: pointer;
+            background: none; border: none; font-size: 18px;
+            color: var(--secondary); padding: 4px;
+            transition: color 0.2s; display: flex; align-items: center;
+        }
+
+        .copy-btn:hover { color: var(--accent); }
+        .copy-btn:active { transform: scale(0.9); }
+
+        .divider { height: 1px; background: #e5e5ea; margin: 18px 0; }
+        
+        .row { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; }
+
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: #1d1d1f; color: white; padding: 8px 16px;
+            border-radius: 20px; font-size: 12px; opacity: 0; transition: 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Калькулятор множителя</h2>
+    
+    <div class="instruction">
+        Введите числа 1 и 2 для поиска множителя. Введите "Новое число", чтобы мгновенно получить результат.
+    </div>
+
+    <div class="field-group">
+        <label>1. Исходное число</label>
+        <div class="input-wrapper">
+            <input type="number" id="num1" placeholder="5.33" step="any">
+            <button class="copy-btn" onclick="copyValue('num1')">📋</button>
+        </div>
+    </div>
+
+    <div class="field-group">
+        <label>2. Конечное число</label>
+        <div class="input-wrapper">
+            <input type="number" id="num2" placeholder="7" step="any">
+            <button class="copy-btn" onclick="copyValue('num2')">📋</button>
+        </div>
+    </div>
+
+    <div class="field-group">
+        <label>3. Множитель</label>
+        <div class="input-wrapper">
+            <input type="text" id="factor" class="readonly" readonly>
+            <button class="copy-btn" onclick="copyValue('factor')">📋</button>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field-group">
+        <label>4. Новое число</label>
+        <div class="input-wrapper">
+            <input type="number" id="newNum" placeholder="6.28" step="any">
+            <button class="copy-btn" onclick="copyValue('newNum')">📋</button>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="field-group">
+            <label>5.1 Целое</label>
+            <div class="input-wrapper">
+                <input type="text" id="resInt" class="readonly" readonly>
+                <button class="copy-btn" onclick="copyValue('resInt')">📋</button>
+            </div>
+        </div>
+        <div class="field-group">
+            <label>5.2 Дробное (4 зн.)</label>
+            <div class="input-wrapper">
+                <input type="text" id="resFloat" class="readonly" readonly>
+                <button class="copy-btn" onclick="copyValue('resFloat')">📋</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast">Скопировано!</div>
+
+<script>
+    // Основная логика
+    const inputs = ['num1', 'num2', 'newNum'];
+    inputs.forEach(id => document.getElementById(id).addEventListener('input', calculate));
+
+    function calculate() {
+        const n1 = parseFloat(document.getElementById('num1').value);
+        const n2 = parseFloat(document.getElementById('num2').value);
+        const newN = parseFloat(document.getElementById('newNum').value);
+
+        if (n1 && n2 && n1 !== 0) {
+            const factor = n2 / n1;
+            document.getElementById('factor').value = factor.toFixed(6);
+            
+            if (newN) {
+                const res = newN * factor;
+                document.getElementById('resInt').value = Math.floor(res);
+                document.getElementById('resFloat').value = res.toFixed(4);
+            }
+        } else {
+            ['factor', 'resInt', 'resFloat'].forEach(id => document.getElementById(id).value = "");
+        }
+    }
+
+    // Функция копирования
+    function copyValue(id) {
+        const val = document.getElementById(id).value;
+        if (!val) return;
+        navigator.clipboard.writeText(val).then(() => {
+            const toast = document.getElementById('toast');
+            toast.style.opacity = '1';
+            setTimeout(() => toast.style.opacity = '0', 1500);
+        });
+    }
+
+    // Регистрация Service Worker для офлайн-работы
+    if ('serviceWorker' in navigator) {
+        const swCode = `
+            const CACHE_NAME = 'calc-v1';
+            self.addEventListener('install', e => {
+                e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./'])));
+            });
+            self.addEventListener('fetch', e => {
+                e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+            });
+        `;
+        const blob = new Blob([swCode], {type: 'application/javascript'});
+        navigator.serviceWorker.register(URL.createObjectURL(blob));
+    }
+</script>
+
+</body>
+</html>
